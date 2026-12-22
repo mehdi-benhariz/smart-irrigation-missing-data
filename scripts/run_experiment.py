@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +37,20 @@ METHODS = {
 }
 
 
+def forecast_all(
+    masked_train: pd.DataFrame, masked_test: pd.DataFrame
+) -> dict[str, np.ndarray]:
+    """Test-period forecasts for every method, given one masked panel."""
+    preds = {}
+    for name, impute in METHODS.items():
+        tr, te = impute(masked_train, masked_test)
+        preds[name] = one_step_ridge_forecast(tr, te, TARGET, RIDGE_ALPHA)
+    # Reference without a model: repeat the last observed target value.
+    _, te = forward_fill(masked_train, masked_test)
+    preds["persistence"] = te[TARGET].to_numpy()[:-1]
+    return preds
+
+
 def run_repeats(panel: pd.DataFrame) -> pd.DataFrame:
     """One row per (missing rate, mask repeat, method)."""
     train, test = train_test_split_time(panel, test_fraction=0.2)
@@ -46,16 +61,7 @@ def run_repeats(panel: pd.DataFrame) -> pd.DataFrame:
         for repeat in range(N_REPEATS):
             # All methods see the same mask within a repeat.
             masked = apply_missing(panel, rate, SEED + 1000 * repeat + int(rate * 100))
-            masked_train = masked.iloc[: len(train)]
-            masked_test = masked.iloc[len(train) :]
-
-            preds = {}
-            for name, impute in METHODS.items():
-                tr, te = impute(masked_train, masked_test)
-                preds[name] = one_step_ridge_forecast(tr, te, TARGET, RIDGE_ALPHA)
-            # Reference without a model: repeat the last observed target value.
-            _, te = forward_fill(masked_train, masked_test)
-            preds["persistence"] = te[TARGET].to_numpy()[:-1]
+            preds = forecast_all(masked.iloc[: len(train)], masked.iloc[len(train) :])
 
             for name, y_pred in preds.items():
                 rows.append(

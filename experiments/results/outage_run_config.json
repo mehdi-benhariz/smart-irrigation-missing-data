@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "target_sensor": "sm_s00",
+  "missing_pattern": "contiguous outages, independent per sensor",
+  "expected_missing_rate": 0.2,
+  "outage_hours": [
+    1,
+    6,
+    24,
+    72,
+    168
+  ],
+  "n_mask_repeats": 100,
+  "ridge_alpha": 1.0,
+  "imputer_fit": "train only",
+  "scored_against": "true (unmasked) target readings"
+}

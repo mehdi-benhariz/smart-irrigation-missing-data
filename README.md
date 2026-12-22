@@ -7,18 +7,33 @@ Reproducible software experiments on how **missing soil-moisture sensor readings
 ## Quick start
 
 ```bash
-cd "/Users/mehdi/Documents/kraya/final project"
+git clone https://github.com/mehdi-benhariz/smart-irrigation-missing-data.git
+cd smart-irrigation-missing-data
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 python scripts/run_experiment.py
 ```
 
+On a slow connection, large wheels can time out. Use:
+
+```bash
+pip install -r requirements.txt --default-timeout=300 --retries 10
+```
+
+Reported results were produced with Python 3.9.6, NumPy 2.0.2, pandas 2.3.3 and scikit-learn 1.6.1.
+
 Outputs:
 
-- `experiments/results/forecast_metrics.csv`
+- `experiments/results/forecast_metrics.csv` — mean and standard deviation over 20 random masks
+- `experiments/results/forecast_metrics_repeats.csv` — every individual run
 - `experiments/results/run_config.json`
 - `figures/rmse_vs_missing_rate.png`
+
+## Main result
+
+At 30% randomly missing readings, forecast RMSE rises by 16% with forward-fill, 74% with cluster-mean and 210% with column-mean imputation. Forward-fill is the most accurate method for these short, random gaps. See `report/scientific_article.md` for the method and limitations.
 
 ## Repository layout
 
@@ -29,7 +44,8 @@ src/methods/                # imputation baselines + cluster-mean variant
 src/evaluation/             # metrics + one-step forecast
 report/scientific_article.md
 research/literature_review.md
-notebooks/01_dataset_audit.ipynb
+notebooks/01_dataset_audit.ipynb   # data and missingness checks
+PROJECT_STATUS.md
 ```
 
 ## Data note

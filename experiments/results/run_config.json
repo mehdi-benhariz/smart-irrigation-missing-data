@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "target_sensor": "sm_s00",
+  "n_sensors": 8,
+  "n_hours": 2160,
+  "missing_pattern": "MCAR",
+  "task": "one-step-ahead ridge forecast after imputation"
+}

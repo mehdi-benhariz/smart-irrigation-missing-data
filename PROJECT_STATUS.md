@@ -1,10 +1,11 @@
 # Project status
 
-**Updated:** 22 December 2026 · **Working deadline:** 27 December 2026 (to be confirmed with the supervisor)
+**Updated:** 22 December 2026 · **Working deadline:** 27 December 2026 (confirmed by Mehdi)
 
 ## Completed
 
 - Reproducible experiment: `python scripts/run_experiment.py`
+- Outage experiment: `python scripts/run_outage_experiment.py` (20% missing, outages of 1 hour to 1 week)
 - Results, configuration and figure in `experiments/results/` and `figures/`
 - Article draft in `report/scientific_article.md`, matching those results
 - Dataset audit notebook, executed
@@ -25,25 +26,26 @@ These changed the numbers and reversed the earlier conclusion that cluster-mean 
 
 The scikit-learn `matmul` warnings were false alarms: the same warnings appear for clean random data with correct results on macOS arm64. The code now checks that predictions are finite.
 
-## Open questions for the supervisor
+## Confirmed requirements
 
-1. Exact deadline and submission format (PDF, Word, template, page limit).
-2. Is a presentation required?
-3. Is a synthetic-only study acceptable?
+- Deadline: 27 December 2026.
+- A synthetic-only study is acceptable.
+- The presentation has no format constraints.
 
 ## Decisions
 
-- Synthetic data, MCAR missingness and no deep learning for this version.
+- Synthetic data, random and contiguous missingness, and no deep learning for this version.
 - One audit notebook; the experiment itself lives in the script.
 
 ## Next actions
 
 - [ ] Review the revised results and conclusion
-- [ ] Confirm the open questions
-- [ ] Export the article in the required format
+- [ ] Align the presentation with the revised results
+- [ ] Export the article for submission
 
 ## Optional extensions
 
-- Contiguous sensor outages (the most useful next test for cluster-mean)
-- Authorised SIMPaCT data
+- Hybrid imputation that switches by gap length
+- Outages that affect several sensors at once
+- Open 13-sensor SIMPaCT dataset (Zenodo, doi:10.5281/zenodo.16811020)
 - K-shape/DTW clustering

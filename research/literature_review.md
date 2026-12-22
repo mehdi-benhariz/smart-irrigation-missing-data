@@ -18,6 +18,6 @@ Full DTW/K-shape clustering at SIMPaCT scale is heavy for a solo laptop deadline
 
 ## Threats to validity
 
-- Synthetic data unless replaced with authorised SIMPaCT exports
-- MCAR only (not contiguous outage blocks)
+- Synthetic data only; an open 13-sensor SIMPaCT dataset exists (Zenodo, doi:10.5281/zenodo.16811020) but is not used here
+- Outages are independent per sensor; simultaneous multi-sensor failures are not modelled
 - Clusters are weakly separated because all synthetic sensors are similarly correlated

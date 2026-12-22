@@ -1,10 +1,12 @@
-"""One-step-ahead soil moisture forecast from imputed panel."""
+"""One-step-ahead soil moisture forecast from an imputed panel."""
 
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import Ridge
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 
 def train_test_split_time(
@@ -17,25 +19,25 @@ def train_test_split_time(
 
 
 def one_step_ridge_forecast(
-    imputed: pd.DataFrame,
-    target_col: str,
     train: pd.DataFrame,
     test: pd.DataFrame,
-    seed: int = 42,
-) -> tuple[np.ndarray, np.ndarray]:
+    target_col: str,
+    alpha: float = 1.0,
+) -> np.ndarray:
     """
-  Predict target at t+1 from all sensors at t (multivariate autoregressive step).
+    Predict the target at t+1 from all sensors (target included) at t.
+
+    Both panels are already imputed. Inputs are standardised with training
+    statistics, because soil-moisture variances (~0.002) are otherwise tiny
+    relative to the ridge penalty. Returns predictions for test rows 1..n-1;
+    score them against the true readings, not the imputed ones.
     """
-    feature_cols = [c for c in imputed.columns if c != target_col]
-    x_train = train[feature_cols].to_numpy()
-    y_train = train[target_col].shift(-1).iloc[:-1].to_numpy()
-    x_train = x_train[:-1]
-
-    x_test = test[feature_cols].to_numpy()
-    y_test = test[target_col].shift(-1).iloc[:-1].to_numpy()
-    x_test = x_test[:-1]
-
-    model = Ridge(alpha=1.0, random_state=seed)
-    model.fit(x_train, y_train)
-    preds = model.predict(x_test)
-    return y_test, preds
+    model = make_pipeline(StandardScaler(), Ridge(alpha=alpha))
+    # NumPy on macOS arm64 can raise spurious floating-point warnings in matmul even
+    # for clean inputs, so silence them here and check the output explicitly.
+    with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
+        model.fit(train.to_numpy()[:-1], train[target_col].to_numpy()[1:])
+        preds = model.predict(test.to_numpy()[:-1])
+    if not np.isfinite(preds).all():
+        raise FloatingPointError("ridge forecast produced non-finite predictions")
+    return preds

@@ -3,6 +3,17 @@
   "target_sensor": "sm_s00",
   "n_sensors": 8,
   "n_hours": 2160,
+  "test_fraction": 0.2,
   "missing_pattern": "MCAR",
+  "missing_rates": [
+    0.0,
+    0.1,
+    0.2,
+    0.3
+  ],
+  "n_mask_repeats": 20,
+  "ridge_alpha": 1.0,
+  "imputer_fit": "train only",
+  "scored_against": "true (unmasked) target readings",
   "task": "one-step-ahead ridge forecast after imputation"
 }

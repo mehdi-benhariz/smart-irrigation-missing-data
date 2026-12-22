@@ -20,4 +20,4 @@ Full DTW/K-shape clustering at SIMPaCT scale is heavy for a solo laptop deadline
 
 - Synthetic data unless replaced with authorised SIMPaCT exports
 - MCAR only (not contiguous outage blocks)
-- Imputation uses full-series statistics in v1 script (see article limitations)
+- Clusters are weakly separated because all synthetic sensors are similarly correlated

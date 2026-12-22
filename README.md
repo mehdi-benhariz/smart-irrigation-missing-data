@@ -1,68 +1,57 @@
-# Smart irrigation prediction under missing IoT sensor data
+# Soil moisture prediction under missing IoT sensor data
 
-**Author:** Mehdi Ben Hariz · **Supervisor:** Mme Olfa Besbes  
+**Author:** Mehdi Ben Hariz · **Supervisor:** Mme Olfa Besbes · ISSATSO, University of Sousse
 
-Reproducible software experiments on how **missing soil-moisture sensor readings** affect a simple **one-step irrigation proxy forecast** (ridge regression on an imputed sensor panel).
+How can missing soil-moisture readings be reconstructed when IoT sensors fail? This repository compares two published approaches, linear interpolation and a proposed method, **MNR-TRC**, on the public SIMPaCT dataset (13 sensors, Sydney).
+
+Read the article: [report/scientific_article.md](report/scientific_article.md)
+
+## Main results
+
+Change in mean absolute error of MNR-TRC compared with linear interpolation (negative is better):
+
+| Gap type | Main study (3 seeds) | Robustness test |
+|---|---:|---:|
+| Isolated hours | +23% to +44% | not tested |
+| Bursts of 6–72 h | −10% to −20% | −12% to −14% (30 gap sets) |
+| Long single-sensor outage | −22% to −29% | −23% to −24% (100 windows) |
+
+MNR-TRC has lower error than both reimplemented methods in every scenario. It does not measurably improve a 24-hour-ahead forecast compared with linear interpolation.
 
 ## Quick start
+
+Requires Python 3.12 or later.
 
 ```bash
 git clone https://github.com/mehdi-benhariz/smart-irrigation-missing-data.git
 cd smart-irrigation-missing-data
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
+git clone --branch v1.0 --depth 1 https://github.com/OliverObst/simpact-demo-data data/raw/simpact-demo-data
+
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python scripts/run_experiment.py          # random missing readings
-python scripts/run_outage_experiment.py   # contiguous sensor outages
+
+python run_experiments.py --quick       # short check on one seed
+python run_experiments.py --workers 6   # full study and figures (a few minutes)
+python -m src.robustness --workers 6    # 100 outage windows, 30 burst masks per rate
+python -m src.statistics                # paired tests of the main study
+python -m src.report_tables             # full results tables
 ```
 
-On a slow connection, large wheels can time out. Use:
-
-```bash
-pip install -r requirements.txt --default-timeout=300 --retries 10
-```
-
-Reported results were produced with Python 3.9.6, NumPy 2.0.2, pandas 2.3.3 and scikit-learn 1.6.1.
-
-Outputs:
-
-- `experiments/results/forecast_metrics.csv` — mean and standard deviation over 20 random masks
-- `experiments/results/forecast_metrics_repeats.csv` — every individual run
-- `experiments/results/run_config.json`
-- `figures/rmse_vs_missing_rate.png`
-- `experiments/results/outage_*` and `figures/rmse_vs_outage_length.png` — outage experiment (100 masks per length)
-
-## Main results
-
-At 30% randomly missing readings, forecast RMSE rises by 16% with forward-fill, 74% with cluster-mean and 210% with column-mean imputation. Forward-fill is the most accurate method for these short, random gaps.
-
-With 20% of readings lost in longer outages, forward-fill stays best up to one day, the two methods are similar at three days, and cluster-mean is better at one week (RMSE 0.0133 versus 0.0163).
-
- See `report/scientific_article.md` for the method and limitations.
+On a slow connection, add `--default-timeout=300 --retries 10` to the `pip install` command.
 
 ## Repository layout
 
 ```text
-scripts/run_experiment.py   # main entrypoint
-scripts/run_outage_experiment.py
-src/data/                   # synthetic panel + missingness injection
-src/methods/                # imputation baselines + cluster-mean variant
-src/evaluation/             # metrics + one-step forecast
-report/scientific_article.md
-research/literature_review.md
-notebooks/01_dataset_audit.ipynb   # data and missingness checks
-PROJECT_STATUS.md
+run_experiments.py     main study
+src/                   data loading, gap simulation, methods, evaluation, figures
+results/metrics/       all results as CSV
+results/figures/       figures
+results/reports/       full results tables (MAE, RMSE, R², forecast)
+report/                article
+research/              literature notes and bibliography
+synthetic_study/       supporting experiment on synthetic data
 ```
 
-## Data note
+## Licence and sources
 
-The default run uses **synthetic** correlated hourly soil-moisture series so anyone can reproduce results without downloading external data. To use real park data, add CSVs under `data/raw/` and adapt the loader (see `data/README.md`).
-
-## Reference reproduction target
-
-Method ideas align with cluster-based sensor replacement in [SIMPaCT-clust](https://github.com/nghadiri/SIMPaCT-clust) and Ghadiri et al. (2024); this repo is a **student-scale** implementation, not a full paper reproduction.
-
-## License
-
-Code: MIT (add `LICENSE` if your university requires another notice). Cite Ghadiri et al. when using their ideas; see `research/references.bib`.
+Code: MIT. The SIMPaCT data are CC BY 4.0 (Koçyiğit *et al.*, 2025); see [data/README.md](data/README.md). References are in [research/references.bib](research/references.bib).

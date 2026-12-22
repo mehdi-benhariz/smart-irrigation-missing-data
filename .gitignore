@@ -12,3 +12,6 @@ data/processed/*
 *.egg-info/
 .pytest_cache/
 .claude/settings.local.json
+synthetic_study/data/processed/*
+!synthetic_study/data/processed/.gitkeep
+results/metrics/quick/

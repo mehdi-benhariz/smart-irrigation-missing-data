@@ -1,23 +1,23 @@
-# Literature review (working notes)
+# Literature review
 
 ## Problem
 
-Smart irrigation depends on soil moisture and weather IoT streams. Link failures and sensor faults create **missing values** that weaken monitoring and ML-based recommendations.
+Smart irrigation depends on soil-moisture sensors. Device and communication failures create gaps that weaken forecasts and irrigation decisions.
 
-## Reference line for reproduction
+## Main sources
 
-| Source | Contribution | Link |
-|--------|--------------|------|
-| Ghadiri, N. et al. (2024) | Time-series clustering (K-shape, DTW) to group sensors and **replace missing/redundant** probes; evaluate via downstream moisture forecast MAE | [DOI 10.1109/IUCC65928.2024.00012](https://doi.org/10.1109/IUCC65928.2024.00012), [arXiv:2410.02335](https://arxiv.org/abs/2410.02335) |
-| SIMPaCT-clust code | Reference notebooks for clustering + replacement on SIMPaCT-style data | https://github.com/nghadiri/SIMPaCT-clust |
-| SIMPaCT project | Real urban-park irrigation sensor network (data access via project, not bundled here) | https://www.simpact-australia.com/ |
+| Source | Method | Evaluation | Limits for this project |
+|---|---|---|---|
+| Ghadiri *et al.* (2024), [doi](https://doi.org/10.1109/IUCC65928.2024.00012), [arXiv](https://arxiv.org/abs/2410.02335), [code](https://github.com/nghadiri/SIMPaCT-clust) | DTW-K-means and k-Shape clustering; a missing sensor is replaced by its cluster mean | MAE of the SIMPaCT forecast model: −5.4% in one case, +10.3% to +64.9% in three | Full sensor dataset not public; mean of absolute levels |
+| Koçyiğit *et al.* (2025), [arXiv](https://arxiv.org/abs/2508.11700), [data and code](https://doi.org/10.5281/zenodo.16811020) | Best neighbour by mutual information, then a small neural network ("virtual sensor") | Figure only, no error reported for the virtual sensor | Depends on one neighbour |
 
-## Gap targeted in this repo
+## Gap addressed
 
-Full DTW/K-shape clustering at SIMPaCT scale is heavy for a solo laptop deadline. This project implements a **lightweight cluster-mean imputer** (K-means on sensor correlation profiles) under controlled **MCAR** missingness, then measures **forecast RMSE/MAE** degradation—same evaluation spirit as the reference work, smaller scope.
+Neither method uses the failed sensor's own readings around the gap. MNR-TRC combines several neighbours with a correction based on those readings.
 
-## Threats to validity
+## Supporting references
 
-- Synthetic data only; an open 13-sensor SIMPaCT dataset exists (Zenodo, doi:10.5281/zenodo.16811020) but is not used here
-- Outages are independent per sensor; simultaneous multi-sensor failures are not modelled
-- Clusters are weakly separated because all synthetic sensors are similarly correlated
+- k-Shape clustering: Paparrizos and Gravano (2015)
+- Mutual information estimator: Kraskov *et al.* (2004)
+- Silhouette score: Rousseeuw (1987)
+- tslearn: Tavenard *et al.* (2020)

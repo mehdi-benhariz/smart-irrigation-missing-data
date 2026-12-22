@@ -1,7 +1,17 @@
 # Data
 
-This repository ships a **reproducible synthetic multi-sensor panel** so experiments run without hardware or a private SIMPaCT export.
+The study uses the **SIMPaCT Soil Moisture Sensor Dataset v1.0** (Koçyiğit, Javadi, Thomson, Pfautsch and Obst, 2025, [doi:10.5281/zenodo.16811020](https://doi.org/10.5281/zenodo.16811020)). The data are licensed CC BY 4.0 and are not copied into this repository.
 
-For real data, a 13-sensor SIMPaCT dataset is openly available on [Zenodo](https://doi.org/10.5281/zenodo.16811020). Place its files under `data/raw/`; a loader is not included yet, so `scripts/run_experiment.py` would need adapting.
+From the repository root:
 
-The bundled generator mimics correlated soil-moisture sensors (hourly, warm/cool seasonal drift) used in `src/data/synthetic.py`.
+```bash
+git clone --branch v1.0 --depth 1 https://github.com/OliverObst/simpact-demo-data data/raw/simpact-demo-data
+```
+
+| File | Content |
+|---|---|
+| `data/sopivot+idx.csv` | 13 sensors, 1,528 hourly readings, no missing values (used in all experiments) |
+| `data/sopa.csv` | Raw readings, about every 15 minutes (used for quality checks) |
+| `data/mi_top1_edges.csv` | Authors' best neighbour for each sensor |
+
+`data/processed/` holds generated files and is not committed.

@@ -17,8 +17,8 @@
 ## Next actions
 
 - [ ] Review the article
-- [ ] Presentation: correct "No published code" for Ghadiri et al. (SIMPaCT-clust is public)
-- [ ] Presentation: update the significance statement and replace the French diagrams
+- [x] Presentation: correct "No published code" for Ghadiri et al. (SIMPaCT-clust is public)
+- [x] Presentation: update the significance statement and replace the French diagrams
 - [x] Export the article for submission (`report/scientific_article.pdf`; export again if the text changes)
 
 ## Possible extensions

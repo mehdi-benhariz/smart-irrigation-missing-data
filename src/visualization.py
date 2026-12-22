@@ -70,8 +70,6 @@ def fig_original_sensors(df):
     ax.set_title("SIMPaCT: 13 soil-moisture sensors, Bicentennial Park (Sydney), hourly data")
     _dates(ax)
     ax.legend(ncol=7, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.1))
-    ax.text(1.0, 1.01, "Source: Koçyiğit et al. (2025), Zenodo 10.5281/zenodo.16811020",
-            transform=ax.transAxes, ha="right", fontsize=7, color=GREY)
     return _save(fig, "01_original_sensors.png")
 
 

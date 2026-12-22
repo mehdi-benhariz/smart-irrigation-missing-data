@@ -45,7 +45,7 @@ The hourly grid has no missing values, so every hidden reading has a known true 
 
 ![Figure 1](../results/figures/01_original_sensors.png)
 
-**Figure 1.** Hourly soil moisture for the 13 SIMPaCT sensors.
+**Figure 1.** Hourly soil moisture for the 13 SIMPaCT sensors [4].
 
 ## 4. Methods
 
@@ -79,7 +79,7 @@ MNR-TRC stands for *multi-neighbour regression with temporal residual correction
 2. **Estimate from neighbours.** Fit a ridge regression on the hours when the target is observed. This gives an estimate *S(t)* that accounts for each sensor's own level and scale.
 3. **Correct with the sensor's own readings.** Compute the residual *e(t) = y(t) − S(t)* where the target is observed, and interpolate it linearly across the gap. The final estimate is
 
-   *ŷ(t) = S(t) + e_interp(t)*.
+   *ŷ(t) = S(t) + e*<sub>interp</sub>*(t)*.
 
 The correction ties the estimate to the sensor's true level at both edges of the gap, while the neighbours supply the variation inside it. If the gap reaches the end of the series, the last residual is held constant.
 
